@@ -89,3 +89,13 @@ jobs:
           name: ${{ steps.apk.outputs.name }}
           path: dist/*
           retention-days: 30
+
+      - name: Publish debug APK prerelease (manual run)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "debug-${GITHUB_RUN_ID}" dist/*.apk \
+            --target "$GITHUB_SHA" --title "Aether debug build ${GITHUB_RUN_ID}" \
+            --notes "Debug-signed APK built from commit ${GITHUB_SHA}. This is a development build, not a production-signed release. The unit test step is allowed to fail; see the Actions run for its result." \
+            --prerelease
