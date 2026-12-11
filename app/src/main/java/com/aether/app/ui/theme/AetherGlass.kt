@@ -288,6 +288,7 @@ internal fun Modifier.aetherGlass(color: Color, shape: Shape = RoundedCornerShap
  * app-wide glass mode. When glass is unavailable the modifier falls back to a
  * plain fill (or no-op when no fallback color is supplied).
  */
+@Composable
 internal fun Modifier.aetherGlassSpec(
     spec: AetherGlassSpec = AetherGlassSpec(),
     shape: Shape = RoundedCornerShape(0.dp),
@@ -373,6 +374,7 @@ internal fun Modifier.aetherGlassSpec(
 }
 
 /** A tinted glass variant for emphasis without replacing the surrounding theme. */
+@Composable
 internal fun Modifier.aetherGlassTinted(
     tint: Color,
     shape: Shape = RoundedCornerShape(0.dp),
@@ -381,6 +383,7 @@ internal fun Modifier.aetherGlassTinted(
 ): Modifier = aetherGlassSpec(AetherGlassSpec(tint = tint), shape, backdrop, overlay)
 
 /** A clear-glass variant: lighter fill, less blur and a crisper edge. */
+@Composable
 internal fun Modifier.aetherGlassClear(
     shape: Shape = RoundedCornerShape(0.dp),
     backdrop: Backdrop? = LocalAetherGlassBackdrop.current,
