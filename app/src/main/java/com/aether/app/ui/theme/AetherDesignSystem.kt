@@ -162,7 +162,9 @@ data class AetherMotionPreferences(
     val reduceMotion: Boolean = false,
     val instant: Boolean = false,
 ) {
-    fun <T>(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = if (reduceMotion || instant) AetherMotion.instant() else spec
+    /** Returns [spec], or a zero-duration replacement when motion is reduced. */
+    fun <T> animate(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> =
+        if (reduceMotion || instant) AetherMotion.instant() else spec
 }
 
 /**
