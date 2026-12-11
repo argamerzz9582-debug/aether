@@ -51,9 +51,8 @@ private val ChipPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
 internal fun FollowUpChips(suggestions: List<String>, onDigDeeper: (() -> Unit)? = null, onSelect: (String) -> Unit) {
     if (suggestions.isEmpty() && onDigDeeper == null) return
     val setKey = (listOf(onDigDeeper != null) + suggestions).joinToString("\u0000")
-    val animate = remember(setKey) {
-        !LocalAetherMotionPreferences.current.reduceMotion && ShownFollowUps.keys.add(setKey)
-    }
+    val reduceMotion = LocalAetherMotionPreferences.current.reduceMotion
+    val animate = remember(setKey) { !reduceMotion && ShownFollowUps.keys.add(setKey) }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
