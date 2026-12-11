@@ -185,6 +185,7 @@ import com.aether.app.ui.common.rememberRumble
 import com.aether.app.ui.common.rememberRumbleFlow
 import com.aether.app.ui.common.rumbleStyle
 import com.aether.app.ui.theme.AetherTheme
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -309,10 +310,7 @@ private fun AssistantPanel(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
-    val reduceMotion = remember(context) {
-        android.provider.Settings.Global.getFloat(context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-    }
+    val reduceMotion = LocalAetherMotionPreferences.current.reduceMotion
     val latestSettings by rememberUpdatedState(settings)
 
     var draft by remember(showKey) { mutableStateOf("") }

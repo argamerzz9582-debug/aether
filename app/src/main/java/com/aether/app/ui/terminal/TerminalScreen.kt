@@ -64,6 +64,9 @@ import androidx.compose.ui.unit.dp
 import com.aether.app.AppContainer
 import com.aether.app.ui.common.AppHeader
 import com.aether.app.ui.theme.AetherMono
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.AetherRadius
+import com.aether.app.ui.theme.GlassSurface
 import com.aether.app.ui.common.IconButton
 import com.aether.app.ui.common.TextButton
 
@@ -300,9 +303,10 @@ fun TerminalScreen(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                 )
 
-                Surface(
-                    shape = RoundedCornerShape(24.dp),
-                    color = scheme.surfaceContainerLow,
+                GlassSurface(
+                    shape = RoundedCornerShape(AetherRadius.xl),
+                    spec = AetherGlassSpec(fallbackColor = scheme.surfaceContainerLow),
+                    contentColor = scheme.onSurface,
                     border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.6f)),
                     modifier = Modifier
                         .fillMaxWidth()

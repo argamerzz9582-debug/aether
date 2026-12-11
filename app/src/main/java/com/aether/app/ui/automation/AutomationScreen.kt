@@ -1,6 +1,9 @@
 package com.aether.app.ui.automation
 
 import com.aether.app.ui.theme.motionBlur
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.AetherRadius
+import com.aether.app.ui.theme.GlassSurface
 import com.aether.app.R
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
@@ -302,9 +305,10 @@ private fun AutomationSummaryCard(
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
     var showCreateMenu by remember { mutableStateOf(false) }
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+    GlassSurface(
+        shape = RoundedCornerShape(AetherRadius.lg),
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -429,9 +433,10 @@ private fun EmptyStateCard(
     body: String,
     action: (@Composable () -> Unit)? = null,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
+    GlassSurface(
+        shape = RoundedCornerShape(AetherRadius.lg),
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -487,11 +492,10 @@ private fun AutomationTaskCard(
         text = { Text(uiContext.getString(R.string.ui_future_runs_will_stop_chat_history_and)) },
         confirmButton = { TextButton(onClick = { confirmCancel = false; onStop() }) { Text(uiContext.getString(R.string.ui_cancel_schedule)) } },
         dismissButton = { TextButton(onClick = { confirmCancel = false }) { Text(uiContext.getString(R.string.ui_keep_schedule)) } })
-    ElevatedCard(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
+    GlassSurface(
+        shape = RoundedCornerShape(AetherRadius.lg),
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow, shadow = true),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -663,9 +667,10 @@ private fun HistoryCard(
     onRunAgain: () -> Unit,
 ) {
     val uiContext = androidx.compose.ui.platform.LocalContext.current
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(18.dp),
+    GlassSurface(
+        shape = RoundedCornerShape(AetherRadius.lg),
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -827,10 +832,12 @@ private fun AutomationModeCard(
     onClick: () -> Unit,
 ) {
     val borderColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
-    Surface(
+    GlassSurface(
         onClick = onClick,
-        color = MaterialTheme.colorScheme.surface,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(AetherRadius.md),
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surface,
+            tint = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = .14f) else Color.Transparent),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, borderColor),
         modifier = modifier,
     ) {

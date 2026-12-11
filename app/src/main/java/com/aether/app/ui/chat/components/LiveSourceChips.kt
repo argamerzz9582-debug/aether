@@ -48,12 +48,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aether.app.core.ChatActivityPresentation
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 import kotlinx.coroutines.delay
 
 /** Time each site stays on screen before the next one takes its place. */
@@ -99,11 +99,8 @@ internal fun LiveSourceChips(
     onOpenUrl: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val motion = remember(context) {
-        android.provider.Settings.Global.getFloat(context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    }
+    // Chip transitions stay still when the user disables system animations.
+    val motion = !LocalAetherMotionPreferences.current.reduceMotion
     val memory = remember(turnId) { ShownSources.of(turnId) }
     var count by remember(turnId) { mutableIntStateOf(memory.counted.size) }
     var current by remember(turnId) { mutableStateOf(memory.current) }

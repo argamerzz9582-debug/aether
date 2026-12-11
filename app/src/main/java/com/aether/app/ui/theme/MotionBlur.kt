@@ -3,7 +3,6 @@ package com.aether.app.ui.theme
 import android.graphics.RenderEffect
 import android.graphics.Shader
 import android.os.Build
-import android.provider.Settings
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
@@ -24,7 +23,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -93,12 +91,8 @@ private fun Modifier.motionBlurImpl(
     changes: (() -> kotlinx.coroutines.flow.Flow<Any>)?,
 ): Modifier {
     if (!style.enabled || style.strength <= 0f || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return this
-    val context = LocalContext.current
-    val animationsOff = remember(context) {
-        runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-            .getOrDefault(false)
-    }
-    if (animationsOff) return this
+    // Honour the system "Remove animations" scale through the shared motion preferences.
+    if (LocalAetherMotionPreferences.current.reduceMotion) return this
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val engine = remember(scope, travel) { MotionBlurEngine(scope, travel) }

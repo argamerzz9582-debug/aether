@@ -38,8 +38,10 @@ data class AppSettings(
     val customSections: List<CustomSettingsSection> = emptyList(),
     val activeCustomPaletteId: String? = null,
     val aetherCanvas: AetherCanvasSettings = AetherCanvasSettings(),
-    val aetherGlassEnabled: Boolean = false,
-    val aetherLiquidGlass: Boolean = false,
+    /** Aether Glass is on by default; the renderer falls back below Android 12. */
+    val aetherGlassEnabled: Boolean = true,
+    /** Liquid lens distortion on Android 13+; frosted glass remains the fallback. */
+    val aetherLiquidGlass: Boolean = true,
     val aetherGlassTransparency: Float = 0.5f,
     /** Motion blur that follows fast vertical scrolling. Only drawn on Android 12+. */
     val motionBlurEnabled: Boolean = false,
@@ -503,8 +505,8 @@ class SettingsRepository(private val context: Context) {
             customSections = CustomSettingsSections.decode(prefs[Keys.CUSTOM_SECTIONS]),
             activeCustomPaletteId = prefs[Keys.ACTIVE_CUSTOM_PALETTE],
             aetherCanvas = runCatching { kotlinx.serialization.json.Json.decodeFromString<AetherCanvasSettings>(prefs[Keys.AETHER_CANVAS] ?: "{}") }.getOrDefault(AetherCanvasSettings()),
-            aetherGlassEnabled = prefs[Keys.AETHER_GLASS_ENABLED] ?: false,
-            aetherLiquidGlass = prefs[Keys.AETHER_LIQUID_GLASS] ?: false,
+            aetherGlassEnabled = prefs[Keys.AETHER_GLASS_ENABLED] ?: true,
+            aetherLiquidGlass = prefs[Keys.AETHER_LIQUID_GLASS] ?: true,
             aetherGlassTransparency = (prefs[Keys.AETHER_GLASS_TRANSPARENCY] ?: .5f).let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f },
             motionBlurEnabled = prefs[Keys.MOTION_BLUR_ENABLED] ?: false,
             motionBlurIntensity = (prefs[Keys.MOTION_BLUR_INTENSITY] ?: .5f).let { if (it.isFinite()) it.coerceIn(0f, 1f) else .5f },

@@ -68,6 +68,7 @@ import com.aether.app.agent.TodoItem
 import com.aether.app.ui.chat.ChatUiState
 import com.aether.app.ui.common.DotLoading
 import com.aether.app.ui.theme.LocalStatusColors
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 import com.aether.app.ui.theme.fastSpatialSpec
 import com.aether.app.ui.common.IconButton
 import com.aether.app.ui.common.TextButton
@@ -86,9 +87,8 @@ internal fun AgentStatusBar(action: String?, busy: Boolean, shape: LogoShape = L
         exit = fadeOut(tween(120)) + shrinkVertically(animationSpec = fastSpatialSpec()),
     ) {
         val scheme = MaterialTheme.colorScheme
-        val context = androidx.compose.ui.platform.LocalContext.current
-        val motion = remember(context) { android.provider.Settings.Global.getFloat(context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
+        // Shimmer and morph animations pause when the user disables system animations.
+        val motion = !LocalAetherMotionPreferences.current.reduceMotion
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

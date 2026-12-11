@@ -165,6 +165,8 @@ import com.aether.app.ui.common.rememberStorageAccess
 import com.aether.app.ui.common.ThinLinearProgress
 import com.aether.app.ui.theme.AetherMono
 import com.aether.app.ui.theme.LocalStatusColors
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.GlassSurface
 import com.aether.app.ui.theme.motionBlur
 import com.aether.app.tools.mcp.McpConfigParser
 import com.aether.app.tools.mcp.McpServerConfig
@@ -679,11 +681,12 @@ private fun WorkspaceSection(
     currentProject?.let { current ->
         val desc = container.workspace.describe(current)
         val scheme = MaterialTheme.colorScheme
-        Surface(
-            color = scheme.surface,
-            shape = MaterialTheme.shapes.large,
-            border = BorderStroke(1.dp, scheme.primary.copy(alpha = 0.45f)),
+        GlassSurface(
             modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.large,
+            spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

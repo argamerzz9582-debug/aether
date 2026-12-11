@@ -26,13 +26,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aether.app.R
 import com.aether.app.ui.common.FilledTonalButton
 import com.aether.app.ui.common.OutlinedButton
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 import kotlinx.coroutines.delay
 
 /** Suggestion sets that already hopped in, so scrolling back does not replay them. */
@@ -50,11 +50,9 @@ private val ChipPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp)
 @Composable
 internal fun FollowUpChips(suggestions: List<String>, onDigDeeper: (() -> Unit)? = null, onSelect: (String) -> Unit) {
     if (suggestions.isEmpty() && onDigDeeper == null) return
-    val context = LocalContext.current
     val setKey = (listOf(onDigDeeper != null) + suggestions).joinToString("\u0000")
     val animate = remember(setKey) {
-        android.provider.Settings.Global.getFloat(context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f && ShownFollowUps.keys.add(setKey)
+        !LocalAetherMotionPreferences.current.reduceMotion && ShownFollowUps.keys.add(setKey)
     }
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(top = 2.dp),

@@ -3,6 +3,9 @@
 package com.aether.app.ui.settings
 
 import com.aether.app.ui.theme.AetherGlassSurface as Surface
+import com.aether.app.ui.theme.GlassSurface
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.AetherRadius
 import androidx.compose.material.icons.rounded.CloudSync
 
 import androidx.compose.foundation.BorderStroke
@@ -174,7 +177,12 @@ internal fun DesktopSettingsNavigation(
     val context = LocalContext.current
     val index = remember(context) { settingsSearchIndex(context) }
     val results = remember(query, index) { index.search(query) }
-    Surface(modifier, color = scheme.surfaceContainerLow, contentColor = scheme.onSurface) {
+    GlassSurface(
+        modifier = modifier,
+        shape = RoundedCornerShape(AetherRadius.xxl),
+        spec = AetherGlassSpec(fallbackColor = scheme.surfaceContainerLow),
+        contentColor = scheme.onSurface,
+    ) {
         Column(Modifier.fillMaxSize().semantics { contentDescription = context.getString(R.string.settings_search_categories) }) {
             com.aether.app.ui.learn.LearnEntryCard(
                 onClick = { onOpen(SettingsPage.LEARN, null) }, compact = true, modifier = Modifier.padding(12.dp),
@@ -264,10 +272,11 @@ internal fun SettingsPageIntro(page: SettingsPage) {
 
 @Composable
 internal fun SettingsPanel(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+    GlassSurface(
         modifier = modifier,
         shape = RoundedCornerShape(SettingsOuterCorner),
-        color = MaterialTheme.colorScheme.surfaceContainer,
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainer),
+        contentColor = MaterialTheme.colorScheme.onSurface,
         border = settingsPanelBorder(),
     ) {
         Column(content = content)

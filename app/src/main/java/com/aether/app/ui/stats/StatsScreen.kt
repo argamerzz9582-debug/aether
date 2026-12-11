@@ -33,6 +33,9 @@ import com.aether.app.ui.common.AppHeader
 import com.aether.app.ui.common.formatTokenCount
 import com.aether.app.ui.theme.AetherMono
 import com.aether.app.ui.theme.LocalStatusColors
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.AetherRadius
+import com.aether.app.ui.theme.GlassSurface
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import com.aether.app.ui.common.TextButton
@@ -97,7 +100,11 @@ internal fun StatsScreen(repository: SessionRepository, onBack: () -> Unit) {
                     }
                 }
             }
-            Card(colors = CardDefaults.cardColors(containerColor = scheme.primaryContainer), shape = RoundedCornerShape(24.dp)) {
+            GlassSurface(
+                shape = RoundedCornerShape(AetherRadius.xl),
+                spec = AetherGlassSpec(fallbackColor = scheme.primaryContainer, tint = scheme.primaryContainer),
+                contentColor = scheme.onPrimaryContainer,
+            ) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(uiContext.getString(R.string.ui_model_activity), style = MaterialTheme.typography.labelMedium, color = scheme.onPrimaryContainer)
                     Text(formatTokenCount(bundle.input + bundle.output), style = MaterialTheme.typography.displayMedium,
@@ -121,13 +128,15 @@ internal fun StatsScreen(repository: SessionRepository, onBack: () -> Unit) {
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = green.copy(alpha = .09f)) {
+                    GlassSurface(Modifier.weight(1f), shape = RoundedCornerShape(AetherRadius.md),
+                        spec = AetherGlassSpec(fallbackColor = green.copy(alpha = .09f), tint = green.copy(alpha = .16f))) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("+${lineCount(code.added)}", style = if (lineCount(code.added).length > 8) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall, fontFamily = AetherMono, color = green)
                             Text(uiContext.getString(R.string.ui_lines_added), style = MaterialTheme.typography.labelMedium)
                         }
                     }
-                    Surface(Modifier.weight(1f), shape = RoundedCornerShape(16.dp), color = scheme.errorContainer.copy(alpha = .45f)) {
+                    GlassSurface(Modifier.weight(1f), shape = RoundedCornerShape(AetherRadius.md),
+                        spec = AetherGlassSpec(fallbackColor = scheme.errorContainer.copy(alpha = .45f), tint = scheme.error.copy(alpha = .16f))) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text("−${lineCount(code.removed)}", style = if (lineCount(code.removed).length > 8) MaterialTheme.typography.titleMedium else MaterialTheme.typography.headlineSmall, fontFamily = AetherMono, color = scheme.error)
                             Text(uiContext.getString(R.string.ui_lines_removed), style = MaterialTheme.typography.labelMedium)
@@ -201,7 +210,12 @@ internal fun StatsScreen(repository: SessionRepository, onBack: () -> Unit) {
 
 @Composable
 private fun UsageCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+    GlassSurface(
+        shape = RoundedCornerShape(AetherRadius.lg),
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp), content = content)
     }
 }

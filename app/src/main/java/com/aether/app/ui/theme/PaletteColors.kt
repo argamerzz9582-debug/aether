@@ -8,6 +8,8 @@ import com.aether.app.data.ThemePalette
  * Full light/dark roles are stored here so choosing a palette needs no runtime dependency.
  */
 private val paletteSchemes = mapOf(
+    // Seed #7C4DFF
+    ThemePalette.BLORPLE to Pair(BlorpleLightColors, BlorpleDarkColors),
     // Seed #0077B6
     ThemePalette.OCEAN to Pair(
         lightColorScheme(

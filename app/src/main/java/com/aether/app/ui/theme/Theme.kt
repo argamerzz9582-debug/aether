@@ -78,6 +78,7 @@ fun AetherTheme(
         LocalProgressBarStyle provides progressBarStyle,
         LocalChatLayout provides chatLayout,
         LocalMotionBlur provides MotionBlurStyle(motionBlurEnabled, motionBlurIntensity),
+        LocalAetherMotionPreferences provides rememberAetherMotionPreferences(),
     ) {
         MaterialTheme(
             colorScheme = if (glass.mode == AetherGlassMode.OFF) colorScheme else colorScheme.copy(
