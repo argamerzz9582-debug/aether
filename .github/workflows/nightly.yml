@@ -65,21 +65,6 @@ jobs:
 
       # Keep the full Gradle output off stdout-only steps so a failing build can
       # be inspected after the fact; the log lands on the build-logs branch.
-      - name: Attach build log on failure
-        if: failure()
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          mkdir -p .build-logs
-          cp /tmp/assemble.log .build-logs/run-${{ github.run_id }}-${{ github.event_name }}.txt
-          git config user.name "aether-ci"
-          git config user.email "ci@aether.invalid"
-          git add -f .build-logs
-          git diff --cached --quiet && exit 0
-          git commit -m "chore: capture debug build log for run ${{ github.run_id }}"
-          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/build-logs
-
       - name: Stamp APK with date + commit
         id: apk
         run: |
@@ -124,4 +109,19 @@ jobs:
                  --notes "Debug-signed development build."
           gh release upload debug-48143096906 "dist/${APK_NAME}" --clobber
           SHA=$(git rev-parse HEAD)
-          gh release edit debug-48143096906 --body "Debug-signed APK built from commit \`${SHA}\`. This is a development build, not a production-signed release."
+          gh release edit debug-48143096906 --notes "Debug-signed APK built from commit \`${SHA}\`. This is a development build, not a production-signed release."
+
+      - name: Attach build log on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .build-logs
+          cp /tmp/assemble.log .build-logs/run-${{ github.run_id }}-${{ github.event_name }}.txt
+          git config user.name "aether-ci"
+          git config user.email "ci@aether.invalid"
+          git add -f .build-logs
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: capture debug build log for run ${{ github.run_id }}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/build-logs
