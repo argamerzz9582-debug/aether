@@ -52,6 +52,7 @@ import com.aether.app.core.ToolCallData
 import com.aether.app.ui.common.IconButton
 import com.aether.app.data.RumbleCue
 import com.aether.app.ui.common.TextButton
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 
 /** One chronological disclosure for a Chat turn; the final answer stays outside. */
 @Composable
@@ -115,7 +116,6 @@ internal fun ChatActivity(
         seenStep = step
         if (step != null) onStep(step.first)
     }
-    val introContext = androidx.compose.ui.platform.LocalContext.current
     // The model has sent something of its own: reasoning, words, or a tool call.
     val modelStarted = entries.isNotEmpty() || writing || runningCalls.isNotEmpty() ||
         streamingThinking.isNotEmpty() || thinkingTiming?.startedAt != null
@@ -124,8 +124,7 @@ internal fun ChatActivity(
     var introDone by rememberSaveable(turnStartedAt != null) {
         mutableStateOf(!(live && turnStartedAt != null &&
             (!modelStarted || com.aether.app.agent.ThinkingTiming.now() - turnStartedAt < 1_500) &&
-            android.provider.Settings.Global.getFloat(introContext.contentResolver,
-                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f))
+            !LocalAetherMotionPreferences.current.reduceMotion))
     }
     Column(Modifier.fillMaxWidth()) {
     // The intro ends on the same glyph in the same spot, so a short crossfade is all the handoff needs.
@@ -360,9 +359,7 @@ private fun ChatActivityRow(
     }
     val scheme = MaterialTheme.colorScheme
     val detailHeight = (LocalConfiguration.current.screenHeightDp * .5f).dp.coerceIn(220.dp, 420.dp)
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val motion = remember(context) { android.provider.Settings.Global.getFloat(context.contentResolver,
-        android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }
+    val motion = !LocalAetherMotionPreferences.current.reduceMotion
     // A card the reader opens scrolls itself into view, through any card it sits in,
     // once its expand animation settles. Auto-opened live logs leave scrolling alone.
     val reveal = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }

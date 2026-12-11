@@ -8,7 +8,6 @@ package com.aether.app.ui.settings
 
 import android.content.Intent
 import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -98,6 +97,7 @@ import com.aether.app.data.DuplicatePolicy
 import com.aether.app.ui.common.OutlinedButton
 import com.aether.app.ui.common.TextButton
 import com.aether.app.ui.theme.AetherGlassModalBottomSheet
+import com.aether.app.ui.theme.aetherAnimationsOff
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -471,13 +471,7 @@ private fun androidx.compose.animation.AnimatedContentTransitionScope<Phase>.pha
         .togetherWith(fadeOut(tween(120)) + scaleOut(tween(160), targetScale = 0.98f))
 
 @Composable
-private fun animationsOff(): Boolean {
-    val context = LocalContext.current
-    return remember(context) {
-        runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-            .getOrDefault(false)
-    }
-}
+private fun animationsOff(): Boolean = aetherAnimationsOff(LocalContext.current)
 
 @Composable
 private fun SheetHeader(icon: ImageVector, title: String, subtitle: String?) {

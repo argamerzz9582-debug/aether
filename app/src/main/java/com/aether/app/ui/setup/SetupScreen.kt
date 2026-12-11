@@ -7,7 +7,6 @@ package com.aether.app.ui.setup
 
 import android.Manifest
 import android.net.Uri
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -120,6 +119,10 @@ import com.aether.app.data.env.EnvState
 import com.aether.app.data.env.ShizukuState
 import com.aether.app.ui.common.Button
 import com.aether.app.ui.common.AetherMark
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
+import com.aether.app.ui.theme.AetherRadius
+import com.aether.app.ui.theme.GlassSurface
 import com.aether.app.ui.common.OutlinedButton
 import com.aether.app.ui.common.SystemGrants
 import com.aether.app.ui.common.TextButton
@@ -411,7 +414,12 @@ private fun StoragePage(
             ) { Button(onClick = onAllFiles) { Text(stringResource(R.string.ui_allow)) } }
         }
         else -> Rise(1) {
-            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+            GlassSurface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(AetherRadius.lg),
+                spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.surfaceContainer),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ) {
                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.width(12.dp))
@@ -573,13 +581,7 @@ private fun ReadyPage(chips: List<String>) {
 // ---------------------------------------------------------------------------------------------
 
 @Composable
-private fun animationsOff(): Boolean {
-    val context = LocalContext.current
-    return remember(context) {
-        runCatching { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
-            .getOrDefault(false)
-    }
-}
+private fun animationsOff(): Boolean = LocalAetherMotionPreferences.current.reduceMotion
 
 /** Content rises and fades in, each [order] a beat after the one before. */
 @Composable
@@ -629,8 +631,9 @@ private fun ChoiceCard(icon: ImageVector, title: String, body: String, emphasize
     val scale by animateFloatAsState(if (pressed) 0.96f else 1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium), label = "choice press")
     val corner by animateDpAsState(if (pressed) 20.dp else 32.dp, spring(stiffness = Spring.StiffnessMedium), label = "choice corner")
     val (fill, ink) = if (emphasized) scheme.primary to scheme.onPrimary else scheme.secondaryContainer to scheme.onSecondaryContainer
-    Surface(
-        onClick = onClick, interactionSource = interaction, shape = RoundedCornerShape(corner), color = fill, contentColor = ink,
+    GlassSurface(
+        onClick = onClick, interactionSource = interaction, shape = RoundedCornerShape(corner),
+        spec = AetherGlassSpec(fallbackColor = fill, tint = fill), contentColor = ink,
         modifier = Modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
     ) {
         Row(Modifier.padding(horizontal = 20.dp, vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -710,7 +713,12 @@ private fun RestoreCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (done) scheme.primaryContainer.copy(alpha = 0.55f) else scheme.surfaceContainerHigh, label = "restore fill")
-    Surface(shape = RoundedCornerShape(28.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
+    GlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(AetherRadius.xl),
+        spec = AetherGlassSpec(fallbackColor = fill, tint = fill),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MorphBadge(done = done, icon = icon, size = 52.dp, seed = seed, compact = true)
@@ -741,7 +749,12 @@ private fun PowerCard(
 ) {
     val scheme = MaterialTheme.colorScheme
     val fill by animateColorAsState(if (done) scheme.primaryContainer.copy(alpha = 0.5f) else scheme.surfaceContainerHigh, label = "power fill")
-    Surface(shape = RoundedCornerShape(24.dp), color = fill, modifier = Modifier.fillMaxWidth()) {
+    GlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(AetherRadius.lg),
+        spec = AetherGlassSpec(fallbackColor = fill, tint = fill),
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MorphBadge(done = done, icon = icon, size = 48.dp, seed = seed, compact = true)
@@ -770,8 +783,11 @@ private fun ReadyChip(text: String, index: Int) {
     LaunchedEffect(Unit) {
         if (pop.value < 1f) { delay(420L + index * 90L); pop.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium)) }
     }
-    Surface(
-        shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer,
+    GlassSurface(
+        shape = CircleShape,
+        spec = AetherGlassSpec(fallbackColor = MaterialTheme.colorScheme.secondaryContainer,
+            tint = MaterialTheme.colorScheme.secondaryContainer),
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier.graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) },
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

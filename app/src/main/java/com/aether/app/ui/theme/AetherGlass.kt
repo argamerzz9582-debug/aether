@@ -215,7 +215,9 @@ internal fun AetherGlassRoot(style: AetherGlassStyle, content: @Composable () ->
                     center = Offset(size.width * .12f, size.height * .12f), radius = size.maxDimension * .7f)
                 val secondaryGlow = Brush.radialGradient(listOf(secondary.copy(alpha = .21f), Color.Transparent),
                     center = Offset(size.width * .95f, size.height * .7f), radius = size.maxDimension * .6f)
-                onDrawBehind { drawRect(surface); drawRect(primaryGlow); drawRect(secondaryGlow) }
+                val cyanGlow = Brush.radialGradient(listOf(Color(0xFF26C6DA).copy(alpha = .10f), Color.Transparent),
+                    center = Offset(size.width * .5f, size.height * .9f), radius = size.maxDimension * .55f)
+                onDrawBehind { drawRect(surface); drawRect(primaryGlow); drawRect(secondaryGlow); drawRect(cyanGlow) }
             })
         }
         CompositionLocalProvider(LocalAetherGlass provides style,
@@ -279,6 +281,111 @@ internal fun Modifier.aetherGlass(color: Color, shape: Shape = RoundedCornerShap
         ).clip(outline)
     })
 }
+
+/**
+ * The configurable entry point for glass surfaces. [spec] can override the
+ * tint, transparency, blur and highlight of a surface without changing the
+ * app-wide glass mode. When glass is unavailable the modifier falls back to a
+ * plain fill (or no-op when no fallback color is supplied).
+ */
+internal fun Modifier.aetherGlassSpec(
+    spec: AetherGlassSpec = AetherGlassSpec(),
+    shape: Shape = RoundedCornerShape(0.dp),
+    backdrop: Backdrop? = LocalAetherGlassBackdrop.current,
+    overlay: Boolean = false,
+    exportedBackdrop: LayerBackdrop? = null,
+    minimumOpacity: Float = 0f,
+): Modifier {
+    val style = LocalAetherGlass.current
+    if (style.mode == AetherGlassMode.OFF || backdrop == null) {
+        val fallback = spec.fallbackColor
+        return if (fallback.alpha > 0f) background(fallback, shape) else this
+    }
+    val outline = if (shape == RectangleShape) RoundedCornerShape(0.dp) else shape
+    val liquid = style.mode == AetherGlassMode.LIQUID
+    val clear = spec.clear && !liquid
+    val tint = spec.tint.takeIf { it.alpha > 0f }
+    val base = tint ?: style.surface
+    // A strongly colored tint needs more body to keep its semantic foreground readable.
+    val colored = tint != null && (kotlin.math.abs(base.red - base.green) + kotlin.math.abs(base.green - base.blue) > .16f)
+    val transparency = spec.level
+    val baseOpacity = when {
+        colored -> if (liquid) .42f else .58f
+        liquid -> if (overlay) .18f else .20f
+        clear -> .40f
+        else -> .54f
+    }
+    val opacity = (liquidGlassOpacity(baseOpacity, transparency) * (if (base.alpha > 0f) base.alpha else 1f))
+        .coerceAtLeast(minimumOpacity)
+    val centerOpacity = (if (liquid) liquidGlassOpacity(.14f, transparency) else liquidGlassOpacity(.10f, transparency))
+        .coerceAtLeast(if (clear) .04f else 0f)
+    val highlight = spec.highlight.coerceIn(0f, 2f)
+    val fill = base.copy(alpha = opacity)
+    val centerTint = Brush.verticalGradient(
+        0f to base.copy(alpha = 0f),
+        (if (clear) .10f else .22f) to base.copy(alpha = centerOpacity),
+        (if (clear) .90f else .78f) to base.copy(alpha = centerOpacity),
+        1f to base.copy(alpha = 0f),
+    )
+    val gloss = Brush.verticalGradient(
+        0f to Color.White.copy(alpha = .10f * highlight),
+        .28f to Color.Transparent,
+        .72f to Color.Transparent,
+        1f to Color.Black.copy(alpha = .06f * highlight),
+    )
+    val blur = when {
+        liquid -> null
+        clear -> minOf(spec.blurRadius ?: 8.dp, 8.dp)
+        else -> spec.blurRadius ?: 20.dp
+    }
+    return then(GlassCaptureElement(backdrop, overlay || LocalAetherGlassCaptureActive.current)).then(remember(
+        backdrop, outline, liquid, clear, base, colored, opacity, centerOpacity, highlight, blur,
+        overlay, spec.shadow, exportedBackdrop
+    ) {
+        Modifier.drawBackdrop(
+            backdrop = backdrop,
+            exportedBackdrop = exportedBackdrop,
+            shape = { outline },
+            effects = {
+                if (!liquid && blur != null) blur(blur.toPx())
+                if (liquid && outline is CornerBasedShape) {
+                    lens(minOf((if (overlay) 20.dp else 16.dp).toPx(), size.minDimension * .35f),
+                        minOf(32.dp.toPx(), size.minDimension * .65f), depthEffect = true,
+                        chromaticAberration = size.minDimension <= 44.dp.toPx())
+                }
+            },
+            highlight = {
+                Highlight(width = if (liquid) 1.dp else .75f.dp, alpha = (if (liquid) .85f else .3f) * highlight,
+                    style = if (outline is CornerBasedShape) HighlightStyle.Default() else HighlightStyle.Plain())
+            },
+            shadow = if (overlay || spec.shadow) { { Shadow(radius = 12.dp, color = Color.Black.copy(alpha = .16f)) } } else null,
+            onDrawSurface = {
+                drawRect(fill)
+                if (liquid || clear) drawRect(centerTint)
+                drawRect(gloss)
+                if (highlight > 0f) {
+                    drawRect(Brush.linearGradient(0f to Color.White.copy(alpha = .10f * highlight), .16f to Color.Transparent))
+                    drawRect(Brush.linearGradient(1f to Color.White.copy(alpha = .035f * highlight), .86f to Color.Transparent))
+                }
+            },
+        ).clip(outline)
+    })
+}
+
+/** A tinted glass variant for emphasis without replacing the surrounding theme. */
+internal fun Modifier.aetherGlassTinted(
+    tint: Color,
+    shape: Shape = RoundedCornerShape(0.dp),
+    backdrop: Backdrop? = LocalAetherGlassBackdrop.current,
+    overlay: Boolean = false,
+): Modifier = aetherGlassSpec(AetherGlassSpec(tint = tint), shape, backdrop, overlay)
+
+/** A clear-glass variant: lighter fill, less blur and a crisper edge. */
+internal fun Modifier.aetherGlassClear(
+    shape: Shape = RoundedCornerShape(0.dp),
+    backdrop: Backdrop? = LocalAetherGlassBackdrop.current,
+    overlay: Boolean = false,
+): Modifier = aetherGlassSpec(AetherGlassSpec(clear = true, transparency = .72f), shape, backdrop, overlay)
 
 @Composable
 internal fun Modifier.aetherGlassBar(color: Color): Modifier =

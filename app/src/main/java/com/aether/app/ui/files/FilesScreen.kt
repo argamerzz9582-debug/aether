@@ -110,6 +110,9 @@ import com.aether.app.data.db.SessionFileChangeEntity
 import com.aether.app.ui.common.AppHeader
 import com.aether.app.ui.theme.AetherMono
 import com.aether.app.ui.theme.LocalStatusColors
+import com.aether.app.ui.theme.AetherGlassSpec
+import com.aether.app.ui.theme.AetherRadius
+import com.aether.app.ui.theme.GlassSurface
 import com.aether.app.workspace.FsNode
 import com.aether.app.workspace.normalizeRelPath
 import kotlinx.coroutines.Dispatchers
@@ -411,7 +414,8 @@ fun FilesScreen(
         },
         bottomBar = {
             if (selecting) {
-                Surface(color = scheme.surfaceContainerHigh, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                GlassSurface(shape = RoundedCornerShape(topStart = AetherRadius.xxl, topEnd = AetherRadius.xxl),
+                    spec = AetherGlassSpec(fallbackColor = scheme.surfaceContainerHigh)) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp)) {
                         if (batchBusy) AppLinearProgressIndicator(Modifier.fillMaxWidth())
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -448,14 +452,15 @@ fun FilesScreen(
         Column(Modifier.fillMaxSize().padding(padding)) {
 
             if (!selecting && sessionId != null && onOpenChanges != null && activeChanges.isNotEmpty()) {
-                Surface(
-                    color = scheme.secondaryContainer,
+                GlassSurface(
+                    shape = RoundedCornerShape(AetherRadius.xl),
+                    spec = AetherGlassSpec(fallbackColor = scheme.secondaryContainer,
+                        tint = scheme.secondary.copy(alpha = .18f)),
                     contentColor = scheme.onSecondaryContainer,
-                    shape = RoundedCornerShape(24.dp),
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 12.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(24.dp)),
+                        .clip(RoundedCornerShape(AetherRadius.xl)),
                     onClick = onOpenChanges!!,
                 ) {
                     Row(

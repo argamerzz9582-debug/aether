@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -65,6 +64,7 @@ import com.aether.app.data.MemoryKeywords
 import com.aether.app.data.db.MemoryEntity
 import com.aether.app.ui.common.IconButton
 import com.aether.app.ui.common.hostedDialog
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -216,10 +216,8 @@ private fun MemoryMap(
 ) {
     val scheme = MaterialTheme.colorScheme
     val density = LocalDensity.current.density
-    val context = LocalContext.current
-    val motion = remember {
-        android.provider.Settings.Global.getFloat(context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    }
+    // The map's drift and link pulses respect the system animation scale.
+    val motion = !LocalAetherMotionPreferences.current.reduceMotion
     val dark = scheme.surface.luminanceIsDark()
     val layout = remember(graph) { MapLayout(graph) }
     val hubColors = remember(graph, scheme.primary, dark) { graph.hubs.map { folderHue(scheme.primary, memoryFolderIndex(it.key, folderNames), dark) } }

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aether.app.ui.theme.LocalAetherGlass
+import com.aether.app.ui.theme.aetherAnimationsOff
 import kotlin.math.PI
 
 /**
@@ -164,10 +165,7 @@ private const val BRAND_INTRO_MS = 1300
 @Composable
 private fun rememberBrandClock(opened: Boolean, replay: Int): Animatable<Float, *> {
     val context = LocalContext.current
-    val motion = remember {
-        runCatching { android.provider.Settings.Global.getFloat(context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f }.getOrDefault(true)
-    }
+    val motion = remember { !aetherAnimationsOff(context) }
     val clock = remember { Animatable(if (opened && motion) 0f else 1f) }
     LaunchedEffect(opened, replay, motion) {
         if (!motion) { clock.snapTo(1f); return@LaunchedEffect }

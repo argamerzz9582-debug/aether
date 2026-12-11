@@ -16,8 +16,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextLayoutResult
+import com.aether.app.ui.theme.LocalAetherMotionPreferences
 import kotlinx.coroutines.flow.first
 
 /** True inside the live (still streaming) part of an answer. */
@@ -73,12 +73,8 @@ internal class StreamFadeState {
 @Composable
 internal fun rememberStreamFade(length: Int): StreamFadeState? {
     if (!LocalStreamFade.current) return null
-    val context = LocalContext.current
-    val motion = remember(context) {
-        android.provider.Settings.Global.getFloat(context.contentResolver,
-            android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    }
-    if (!motion) return null
+    // The live-edge fade is a motion effect, so it steps aside when animations are off.
+    if (LocalAetherMotionPreferences.current.reduceMotion) return null
     val state = remember { StreamFadeState() }
     state.observe(length)
     LaunchedEffect(length) {
