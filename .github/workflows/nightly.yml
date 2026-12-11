@@ -58,7 +58,27 @@ jobs:
           path: app/build/reports/tests/testDebugUnitTest
 
       - name: Build debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/assemble.log
+          exit ${PIPESTATUS[0]}
+
+      # Keep the full Gradle output off stdout-only steps so a failing build can
+      # be inspected after the fact; the log lands on the build-logs branch.
+      - name: Attach build log on failure
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p .build-logs
+          cp /tmp/assemble.log .build-logs/run-${{ github.run_id }}-${{ github.event_name }}.log
+          git config user.name "aether-ci"
+          git config user.email "ci@aether.invalid"
+          git add .build-logs
+          git diff --cached --quiet && exit 0
+          git commit -m "chore: capture debug build log for run ${{ github.run_id }}"
+          git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/build-logs
 
       - name: Stamp APK with date + commit
         id: apk
