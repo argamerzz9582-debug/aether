@@ -109,3 +109,19 @@ jobs:
           name: ${{ steps.apk.outputs.name }}
           path: dist/*
           retention-days: 30
+
+      # Publish straight to the debug release: artifact downloads leave the
+      # runner environment, so the release stays the canonical download.
+      - name: Publish APK to the debug release
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_NAME: ${{ steps.apk.outputs.name }}
+        run: |
+          set -euo pipefail
+          gh release view debug-48143096906 >/dev/null 2>&1 \
+            || gh release create debug-48143096906 --title "Debug build" \
+                 --notes "Debug-signed development build."
+          gh release upload debug-48143096906 "dist/${APK_NAME}" --clobber
+          SHA=$(git rev-parse HEAD)
+          gh release edit debug-48143096906 --body "Debug-signed APK built from commit \`${SHA}\`. This is a development build, not a production-signed release."
