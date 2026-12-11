@@ -72,10 +72,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p .build-logs
-          cp /tmp/assemble.log .build-logs/run-${{ github.run_id }}-${{ github.event_name }}.log
+          cp /tmp/assemble.log .build-logs/run-${{ github.run_id }}-${{ github.event_name }}.txt
           git config user.name "aether-ci"
           git config user.email "ci@aether.invalid"
-          git add .build-logs
+          git add -f .build-logs
           git diff --cached --quiet && exit 0
           git commit -m "chore: capture debug build log for run ${{ github.run_id }}"
           git push "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/build-logs
