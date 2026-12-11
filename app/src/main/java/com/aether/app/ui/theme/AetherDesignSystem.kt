@@ -58,6 +58,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -386,7 +387,7 @@ internal fun GlassNavigationBar(
 internal fun GlassNavigationRail(
     modifier: Modifier = Modifier,
     spec: AetherGlassSpec = AetherGlassSpec(clear = true),
-    header: (@Composable () -> Unit)? = null,
+    header: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val active = LocalAetherGlass.current.mode != AetherGlassMode.OFF &&
@@ -605,8 +606,7 @@ internal fun GlassChip(
             .then(surfaceModifier)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 40.dp)
-            .padding(horizontal = AetherSpacing.md)
-            .semantics { this.selected = selected },
+            .padding(horizontal = AetherSpacing.md),
         contentAlignment = Alignment.Center,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AetherSpacing.xs)) {

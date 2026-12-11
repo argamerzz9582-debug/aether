@@ -121,10 +121,11 @@ internal fun ChatActivity(
         streamingThinking.isNotEmpty() || thinkingTiming?.startedAt != null
     // The brand intro plays for a turn that has just started, and for one still waiting on
     // the model when it comes back into view, but not for a turn already under way.
+    val reduceMotion = LocalAetherMotionPreferences.current.reduceMotion
     var introDone by rememberSaveable(turnStartedAt != null) {
         mutableStateOf(!(live && turnStartedAt != null &&
             (!modelStarted || com.aether.app.agent.ThinkingTiming.now() - turnStartedAt < 1_500) &&
-            !LocalAetherMotionPreferences.current.reduceMotion))
+            !reduceMotion))
     }
     Column(Modifier.fillMaxWidth()) {
     // The intro ends on the same glyph in the same spot, so a short crossfade is all the handoff needs.
